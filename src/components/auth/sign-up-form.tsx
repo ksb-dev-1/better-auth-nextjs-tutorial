@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useState, useTransition } from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,7 +11,7 @@ import { toast } from "sonner";
 
 import { ActionButton } from "@/components/action-button";
 import { PasswordField } from "@/components/auth/password-field";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FormError } from "@/components/form-error";
 import {
   Card,
   CardContent,
@@ -56,6 +56,17 @@ export function SignUpForm() {
     },
   });
 
+  // Next keeps a page you leave mounted but hidden (cacheComponents), so the
+  // form would still be filled in when you come back. This cleanup runs the
+  // moment the page is hidden: clear the fields and any old error message.
+  const { reset } = form;
+  useLayoutEffect(() => {
+    return () => {
+      reset();
+      setError(null);
+    };
+  }, [reset]);
+
   // Runs only when every field passes the zod schema. `email` and `name`
   // arrive already trimmed, because the resolver returns zod's parsed output.
   async function onSubmit({ name, email, password }: SignUpValues) {
@@ -97,11 +108,7 @@ export function SignUpForm() {
 
       <CardContent>
         {/* Error from the server (rate limit, network, ...) */}
-        {error && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+        <FormError message={error} className="mb-4" />
 
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
           <FieldGroup>

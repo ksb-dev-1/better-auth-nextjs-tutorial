@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import type {
@@ -29,6 +30,8 @@ type PasswordFieldProps<
   // "new-password" lets the browser suggest a strong password and save it;
   // "current-password" lets it fill in a saved one.
   autoComplete: "new-password" | "current-password";
+  // Shown at the right of the label, e.g. a "Forgot password?" link.
+  labelAction?: ReactNode;
 };
 
 // A password input with a show/hide button, for use inside a <Controller>.
@@ -41,12 +44,25 @@ export function PasswordField<
   label,
   placeholder,
   autoComplete,
+  labelAction,
 }: PasswordFieldProps<TFieldValues, TName>) {
   const [visible, setVisible] = useState(false);
 
+  // Hide the password again when the page is hidden (see sign-in-form.tsx).
+  useLayoutEffect(() => {
+    return () => setVisible(false);
+  }, []);
+
   return (
     <Field data-invalid={fieldState.invalid}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      {labelAction ? (
+        <div className="flex items-center justify-between">
+          <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+          {labelAction}
+        </div>
+      ) : (
+        <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+      )}
       <InputGroup>
         <InputGroupInput
           {...field}

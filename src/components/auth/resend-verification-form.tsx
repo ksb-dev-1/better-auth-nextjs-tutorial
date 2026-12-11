@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 import { useSearchParams } from "next/navigation";
 
@@ -9,7 +9,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { ActionButton } from "@/components/action-button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FormError } from "@/components/form-error";
 import {
   Field,
   FieldDescription,
@@ -45,12 +45,13 @@ export function ResendVerificationForm() {
   return (
     <>
       {linkError && (
-        <Alert variant="destructive" className="mb-4">
-          <AlertDescription>
-            {LINK_ERRORS[linkError] ??
-              "That verification link didn't work. Send yourself a new one."}
-          </AlertDescription>
-        </Alert>
+        <FormError
+          className="mb-4"
+          message={
+            LINK_ERRORS[linkError] ??
+            "That verification link didn't work. Send yourself a new one."
+          }
+        />
       )}
       {/* A form's starting values are read once, so re-create the form when
           the email arrives from the session. */}
@@ -75,6 +76,12 @@ function EmailForm({ defaultEmail }: { defaultEmail: string }) {
     const timer = setTimeout(() => setSecondsLeft((s) => s - 1), 1_000);
     return () => clearTimeout(timer);
   }, [secondsLeft]);
+
+  // Clear an old error message when the page is hidden (see sign-in-form.tsx).
+  // The countdown is kept on purpose, so leaving and coming back can't skip it.
+  useLayoutEffect(() => {
+    return () => setError(null);
+  }, []);
 
   const form = useForm<EmailOnlyValues>({
     resolver: zodResolver(emailOnlySchema),
@@ -127,11 +134,7 @@ function EmailForm({ defaultEmail }: { defaultEmail: string }) {
           )}
         />
 
-        {error && (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        )}
+        <FormError message={error} />
 
         <ActionButton
           loading={form.formState.isSubmitting}
