@@ -46,7 +46,7 @@ export function Navbar() {
     <header className="border-b">
       <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
         <Link href={ROUTES.HOME} className="font-semibold">
-          DevCache
+          BetterAuth
         </Link>
         <div className="flex items-center gap-3">
           <ModeToggle />
