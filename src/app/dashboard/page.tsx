@@ -4,7 +4,6 @@ import Image from "next/image";
 
 import type { Metadata } from "next";
 
-import { SignOutButton } from "@/components/auth/sign-out-button";
 import {
   Card,
   CardContent,
@@ -60,9 +59,6 @@ async function UserCard() {
         <CardTitle>{user.name}</CardTitle>
         <CardDescription>{user.email}</CardDescription>
       </CardHeader>
-      <CardContent>
-        <SignOutButton />
-      </CardContent>
     </Card>
   );
 }

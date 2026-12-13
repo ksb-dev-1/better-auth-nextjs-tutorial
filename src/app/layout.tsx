@@ -1,7 +1,9 @@
 import { Instrument_Sans } from "next/font/google";
 
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 
+import { Navbar } from "@/components/navbar/navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 
@@ -39,10 +41,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "font-sans",
         instrumentSans.variable,
       )}
+      // next-themes adds the "dark" class to <html> before React loads, so
+      // the server's HTML and the browser's differ here on purpose.
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        {children}
-        <Toaster />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <Navbar />
+          {children}
+          {/* Inside the provider, so toasts follow the chosen theme */}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );
